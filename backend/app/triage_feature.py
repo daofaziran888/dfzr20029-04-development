@@ -81,6 +81,11 @@ def connect():
     return db
 
 
+def sign_no(item_id: int) -> str:
+    """每条反馈记录唯一、稳定的签回编号；相同原文也能据此与各自记录对上。"""
+    return f"QF-{int(item_id):04d}"
+
+
 def tokens(text):
     chunks = re.findall(r"[\u3400-\u9fff]+|[a-z0-9]+", text.lower())
     return Counter(
@@ -179,6 +184,7 @@ def predict(item: SentimentInput):
         )
         return dict(
             id=cursor.lastrowid,
+            sign_no=sign_no(cursor.lastrowid),
             text=text,
             suggested=sentiment,
             score=score,
@@ -200,10 +206,11 @@ def predict_batch(texts: list[str]):
 @router.get("/recent")
 def recent():
     with closing(connect()) as db:
-        items = [
-            dict(r)
-            for r in db.execute("SELECT * FROM feedback ORDER BY id DESC LIMIT 50")
-        ]
+        items = []
+        for row in db.execute("SELECT * FROM feedback ORDER BY id DESC LIMIT 50"):
+            item = dict(row)
+            item["sign_no"] = sign_no(item["id"])
+            items.append(item)
         # 统计分布
         stats = {"正面": 0, "负面": 0, "中性": 0, "未确定": 0}
         for item in items:
@@ -234,6 +241,7 @@ def review(item_id: int, item: SentimentReview):
         )
         return dict(
             id=item_id,
+            sign_no=sign_no(item_id),
             reviewed=item.label,
             original_suggested=row["suggested"],
             original_score=row["score"],
@@ -259,3 +267,18 @@ def triage_stats():
             "review_rate": round(reviewed / total * 100, 1) if total else 0,
             "classification_labels": list(SAMPLES.keys()),
         }
+
+
+@router.get("/{item_id}")
+def get_item(item_id: int):
+    """按原记录编号取回一条反馈（重试 / 从近期反馈重开时核对标签与签回编号）。
+
+    放在 /recent、/stats 等固定路径之后注册，避免动态路径抢先匹配。
+    """
+    with closing(connect()) as db:
+        row = db.execute("SELECT * FROM feedback WHERE id=?", (item_id,)).fetchone()
+        if not row:
+            raise HTTPException(404, "反馈不存在")
+        item = dict(row)
+        item["sign_no"] = sign_no(item_id)
+        return item

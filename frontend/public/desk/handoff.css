@@ -1,0 +1,553 @@
+/* 窄屏交接证据视图样式。复用 desk.css 的基础控件与焦点环。 */
+
+body[data-page="handoff"] {
+  --accent: #574683;
+  --accent-strong: #43356b;
+  --accent-soft: #efeaf8;
+  --line: #d8d2e6;
+  --bg: #f4f1f6;
+  background: var(--bg);
+}
+
+.handoff-main {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: clamp(18px, 5vw, 56px) clamp(14px, 4vw, 36px) 56px;
+}
+
+.handoff-header {
+  border-bottom: 2px solid var(--accent);
+  padding-bottom: 18px;
+  margin-bottom: 18px;
+}
+
+.handoff-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.handoff-header h1 {
+  font-size: clamp(24px, 5vw, 38px);
+  line-height: 1.2;
+  letter-spacing: -0.03em;
+  margin: 0 0 8px;
+  color: #241d3d;
+}
+
+.handoff-sub {
+  color: #514a6b;
+  margin: 0;
+}
+
+/* ---------------- 凭据 + 授权 ---------------- */
+
+.handoff-chrome {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 12px;
+  margin: 16px 0;
+}
+
+.credential-card,
+.auth-card {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 14px 16px;
+  min-width: 0;
+}
+
+.credential-card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  border-left: 5px solid var(--accent);
+}
+
+.credential-card[data-state="held"] {
+  border-left-color: #166554;
+  background: #f3f9f6;
+}
+
+.credential-kind {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--accent-strong);
+  letter-spacing: 0.04em;
+}
+
+.credential-id {
+  font-size: 1.15rem;
+  word-break: break-all;
+}
+
+.credential-state {
+  font-size: 0.88rem;
+  color: #514a6b;
+  font-weight: 600;
+}
+
+.credential-card[data-state="held"] .credential-state {
+  color: #166554;
+}
+
+.auth-title {
+  margin: 0 0 6px;
+  font-weight: 700;
+}
+
+.auth-orders {
+  margin: 0;
+  padding-left: 1.1em;
+  display: grid;
+  gap: 4px;
+  font-size: 0.9rem;
+  color: #3d3657;
+}
+
+.auth-note {
+  margin: 8px 0 0;
+  font-size: 0.82rem;
+  color: #166554;
+  font-weight: 700;
+}
+
+.handoff-status {
+  margin-bottom: 4px;
+}
+
+/* ---------------- 证据卡片 ---------------- */
+
+.board-panel {
+  margin-top: 12px;
+}
+
+.reading-hint {
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+
+.evidence-board {
+  display: grid;
+  gap: 14px;
+  margin-top: 10px;
+}
+
+.evidence-card {
+  position: relative;
+  background: #fcfbfe;
+  border: 1.5px solid var(--line);
+  border-radius: 14px;
+  padding: 16px;
+  min-width: 0;
+  display: grid;
+  gap: 8px;
+  cursor: default;
+  transition: border-color 120ms ease, box-shadow 120ms ease;
+}
+
+.evidence-card[data-arrival="arrived"] {
+  border-left: 6px solid #166554;
+}
+
+.evidence-card[data-arrival="pending"] {
+  border-left: 6px solid #bc7223;
+}
+
+.evidence-card.is-reading-position {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(87, 70, 131, 0.18);
+}
+
+.evidence-card:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+
+.card-top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.case-tag {
+  font-weight: 800;
+  color: #241d3d;
+  background: var(--accent-soft);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 2px 12px;
+  font-size: 0.86rem;
+}
+
+.arrival-badge {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+  border-radius: 999px;
+  padding: 1px 12px;
+  font-size: 0.82rem;
+  font-weight: 800;
+}
+
+.arrival-badge.arrived {
+  background: #e3f2ec;
+  color: #0f4c40;
+  border: 1px solid #a9d3c4;
+}
+
+.arrival-badge.pending {
+  background: #fdf0dd;
+  color: #8a5314;
+  border: 1px solid #e3c18d;
+}
+
+.eligibility {
+  margin-left: auto;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: #0f4c40;
+}
+
+.eligibility.blocked {
+  color: var(--danger);
+}
+
+.evidence-card h3 {
+  margin: 2px 0 0;
+  font-size: 1.08rem;
+  line-height: 1.4;
+  color: #241d3d;
+}
+
+.receipt-line {
+  margin: 0;
+  font-size: 0.88rem;
+  color: #514a6b;
+}
+
+.receipt-line strong {
+  color: var(--accent-strong);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.92em;
+  word-break: break-all;
+}
+
+.card-text {
+  margin: 0;
+  font-size: 0.95rem;
+  line-height: 1.65;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  color: var(--ink);
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 10px 12px;
+  max-height: none;
+}
+
+.card-facts {
+  display: flex;
+  gap: 14px;
+  flex-wrap: wrap;
+  align-items: center;
+  margin: 0;
+}
+
+.residual-box {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 6px 12px;
+}
+
+.residual-box dt {
+  font-size: 0.84rem;
+  color: var(--muted);
+  margin: 0;
+}
+
+.residual-box dd {
+  margin: 0;
+  font-size: 1.3rem;
+  font-weight: 800;
+  color: var(--accent-strong);
+}
+
+.portion-note {
+  font-size: 0.86rem;
+  color: #514a6b;
+  margin: 0;
+}
+
+.card-outcome {
+  margin: 2px 0 0;
+  padding: 10px 12px;
+  border-radius: 10px;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.card-outcome.won {
+  background: #e3f2ec;
+  color: #0f4c40;
+  border: 1px solid #a9d3c4;
+}
+
+.card-outcome.continue {
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+  border: 1px solid var(--line);
+}
+
+.continue-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  margin-top: 8px;
+  padding: 6px 14px;
+  border-radius: 8px;
+  background: var(--accent);
+  color: #fff;
+  font-weight: 700;
+  text-decoration: none;
+  font-size: 0.92rem;
+}
+
+.continue-link:hover {
+  background: var(--accent-strong);
+}
+
+/* ---------------- 原确认键办理条 ---------------- */
+
+.confirm-bar {
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+  display: grid;
+  gap: 8px;
+  justify-items: stretch;
+}
+
+.original-confirm {
+  min-height: 52px;
+  font-size: 1.05rem;
+  width: 100%;
+}
+
+.confirm-help {
+  margin: 0;
+  font-size: 0.84rem;
+  color: var(--muted);
+  text-align: center;
+}
+
+/* ---------------- 仲裁结果 ---------------- */
+
+.arbitration-result {
+  display: grid;
+  gap: 10px;
+}
+
+.arb-summary {
+  font-weight: 700;
+  color: #241d3d;
+  font-size: 1rem;
+}
+
+.arb-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 8px;
+}
+
+.arb-cell {
+  background: var(--accent-soft);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 8px 12px;
+  min-width: 0;
+}
+
+.arb-cell span {
+  display: block;
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+
+.arb-cell strong {
+  font-size: 0.92rem;
+  word-break: break-all;
+}
+
+.arb-continuation {
+  border-left: 5px solid var(--accent);
+  background: #fff;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  border-left-width: 5px;
+  padding: 12px 14px;
+  font-weight: 600;
+}
+
+/* ---------------- 岗位控制 / 回执 ---------------- */
+
+.post-controls {
+  display: grid;
+  gap: 10px;
+}
+
+.post-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 12px 14px;
+  background: #fcfbfe;
+}
+
+.post-name {
+  font-weight: 800;
+  min-width: 9em;
+}
+
+.post-state {
+  font-size: 0.86rem;
+  color: var(--muted);
+  flex: 1 1 160px;
+  min-width: 0;
+}
+
+.post-row.is-paused .post-state {
+  color: var(--danger);
+  font-weight: 700;
+}
+
+.pause-toggle {
+  margin-left: auto;
+  min-height: 44px;
+}
+
+.pause-toggle[aria-pressed="true"] {
+  background: var(--danger);
+  border-color: var(--danger);
+  color: #fff;
+}
+
+.window-perspective {
+  margin-top: 14px;
+  padding: 14px;
+  border-radius: 12px;
+  background: var(--accent-soft);
+  border: 1px solid var(--line);
+  display: grid;
+  gap: 10px;
+  justify-items: start;
+}
+
+.window-perspective p {
+  margin: 0;
+  font-weight: 600;
+}
+
+.receipts {
+  display: grid;
+  gap: 10px;
+}
+
+.receipt-group-title {
+  font-size: 0.86rem;
+  font-weight: 800;
+  color: var(--accent-strong);
+  margin: 6px 0 0;
+}
+
+.receipt-row {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 10px 12px;
+  background: #fcfbfe;
+  display: grid;
+  gap: 3px;
+  font-size: 0.88rem;
+  min-width: 0;
+}
+
+.receipt-row code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-weight: 700;
+  color: var(--accent-strong);
+  word-break: break-all;
+}
+
+.receipt-row .receipt-meta {
+  color: var(--muted);
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.handoff-foot {
+  margin-top: 28px;
+  align-items: center;
+}
+
+/* ---------------- 窄屏 ---------------- */
+
+@media (max-width: 560px) {
+  .handoff-chrome {
+    grid-template-columns: 1fr;
+  }
+
+  .handoff-main {
+    padding: 16px 12px 44px;
+  }
+
+  .panel {
+    padding: 14px;
+    border-radius: 12px;
+  }
+
+  .evidence-card {
+    padding: 14px;
+  }
+
+  .eligibility {
+    margin-left: 0;
+    flex-basis: 100%;
+  }
+
+  .pause-toggle {
+    margin-left: 0;
+    width: 100%;
+  }
+
+  .original-confirm {
+    min-height: 50px;
+  }
+
+  .handoff-foot .btn {
+    width: 100%;
+  }
+}
+
+@media (max-width: 360px) {
+  .handoff-main {
+    padding-inline: 10px;
+  }
+
+  .panel,
+  .evidence-card {
+    padding: 12px;
+  }
+}

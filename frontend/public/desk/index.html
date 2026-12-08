@@ -1,32 +1,121 @@
-<!doctype html><html lang="zh-CN"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#166554"><title>网络舆情智能预警平台</title><link rel="stylesheet" href="./desk.css">
-</head><body><main><header><a href="/source">业务模块</a><h1>网络舆情智能预警平台</h1><p>输入一条反馈，核对相近样本，复核后用于后续分类。</p></header>
-<output id="status" aria-live="polite"></output><section>
-  <h2>分析反馈</h2>
-  <form id="form">
-    <label
-      >用户原文<textarea
-        id="message"
-        minlength="2"
-        maxlength="1500"
-        required
-        placeholder="例如：登录页面收不到验证码"
-      ></textarea></label
-    ><button>预测主题</button>
-  </form>
-</section>
-<section id="result" hidden>
-  <h2>本条判断</h2>
-  <p id="prediction"></p>
-  <p id="example"></p>
-  <form id="review">
-    <label>人工确认的主题<select id="label"></select></label
-    ><button>保存复核</button>
-  </form>
-</section>
-<section>
-  <h2>近期反馈</h2>
-  <div id="items"></div>
-</section>
-</main><script type="module" src="./main.js"></script></body></html>
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#166554" />
+    <link rel="icon" href="data:," />
+    <title>网络舆情智能预警平台 · 研判工作台</title>
+    <link rel="stylesheet" href="./desk.css" />
+  </head>
+  <body data-page="desk">
+    <main class="desk-main">
+      <header class="desk-header">
+        <nav class="desk-nav" aria-label="工作台导航">
+          <a class="nav-link" href="/source">业务模块</a>
+          <a class="nav-link nav-handoff" href="./handoff.html" data-testid="open-handoff">窄屏交接</a>
+        </nav>
+        <h1>网络舆情智能预警平台</h1>
+        <p>输入一条反馈，核对相近样本，复核后用于后续分类。</p>
+      </header>
+
+      <!-- 状态槽位常驻并预留一行高度：迟到回包写入消息时不再顶动页面。 -->
+      <output id="status" class="status-slot" aria-live="polite" role="status" data-tone="info"></output>
+
+      <section class="panel form-panel" aria-labelledby="form-title">
+        <h2 id="form-title">分析反馈</h2>
+        <form id="form" data-testid="predict-form">
+          <label class="field-label" for="message">
+            用户原文
+            <textarea
+              id="message"
+              name="message"
+              minlength="2"
+              maxlength="1500"
+              required
+              rows="4"
+              data-testid="message-input"
+              placeholder="例如：登录页面收不到验证码"
+            ></textarea>
+          </label>
+          <div class="form-actions">
+            <button class="btn primary" id="predict-submit" type="submit" data-testid="predict-submit">
+              预测主题
+            </button>
+            <span class="submit-hint" id="predict-hint">回包延迟时请等待，系统不会替你提交复核</span>
+          </div>
+        </form>
+      </section>
+
+      <!--
+        本条判断面板：首屏即占位并预留稳定高度（含预测行、相近样本行、
+        人工标签与保存入口）。预测返回只在槽位内替换文本，不插入/移除
+        整段卡片，因此近期反馈区域不会突然移位。
+      -->
+      <section id="result" class="panel result-panel" aria-labelledby="result-title" data-state="idle" data-testid="judgment-panel">
+        <div class="result-head">
+          <h2 id="result-title">本条判断</h2>
+          <span id="result-sign" class="sign-badge" data-testid="current-sign-no"></span>
+        </div>
+
+        <div class="result-body" id="result-body">
+          <p id="result-placeholder" class="result-placeholder">
+            提交原文后，这里会呈现本条判断、相近样本，以及人工标签与保存复核入口。
+          </p>
+          <p id="prediction" class="prediction-line" data-testid="prediction"></p>
+          <p id="example" class="example-line" data-testid="example"></p>
+
+          <form id="review" class="review-form" data-testid="review-form">
+            <label class="field-label" for="label">
+              人工确认的主题
+              <select id="label" name="label" data-testid="label-select" aria-describedby="review-error">
+                <option value="">请选择主题</option>
+                <option value="正面">正面</option>
+                <option value="负面">负面</option>
+                <option value="中性">中性</option>
+              </select>
+            </label>
+            <div class="review-actions">
+              <button
+                class="btn primary"
+                id="review-save"
+                type="submit"
+                data-testid="save-review"
+                data-bound-record-id=""
+              >
+                保存复核
+              </button>
+              <button
+                class="btn retry-btn"
+                id="review-retry"
+                type="button"
+                data-testid="review-retry"
+                hidden
+              >
+                重试保存
+              </button>
+            </div>
+            <p id="review-error" class="inline-error" role="alert" data-testid="review-error" hidden></p>
+          </form>
+        </div>
+      </section>
+
+      <section class="panel recent-panel" aria-labelledby="recent-title">
+        <div class="section-head">
+          <h2 id="recent-title">近期反馈</h2>
+          <button class="btn ghost small" id="refresh-recent" type="button" data-testid="refresh-recent">
+            刷新清单
+          </button>
+        </div>
+        <div id="items" class="items-list" data-testid="recent-list"></div>
+        <p id="items-empty" class="empty-hint" data-testid="recent-empty" hidden>尚无反馈。</p>
+      </section>
+
+      <footer class="desk-foot">
+        <span>签回编号按记录唯一分配；相同原文也各自对应自己的编号。</span>
+        <a href="./handoff.html" data-testid="open-handoff-footer">进入窄屏交接证据视图 →</a>
+      </footer>
+    </main>
+    <script type="module" src="./main.js"></script>
+  </body>
+</html>

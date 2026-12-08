@@ -1,70 +1,173 @@
+/* 研判工作台 / 窄屏交接共享样式。
+   布局稳定性要点：状态槽位与判断面板首屏即预留高度；
+   所有文本容器允许折行；焦点环不依赖布局位移。 */
+
 :root {
   color-scheme: light;
   --ink: #182d31;
   --muted: #4d6367;
   --line: #ccdad7;
   --accent: #166554;
+  --accent-strong: #0f4c40;
+  --accent-soft: #edf2ef;
+  --warn: #bc7223;
+  --danger: #a22b28;
+  --danger-soft: #fbecea;
+  --bg: #f1f5f1;
+  --card: #ffffff;
+  --focus: #bc7223;
+  --radius: 16px;
   font:
     16px/1.6 "Inter",
     "PingFang SC",
+    "Microsoft YaHei",
     system-ui,
+    -apple-system,
     sans-serif;
   color: var(--ink);
-  background: #f1f5f1;
+  background: var(--bg);
 }
+
 * {
   box-sizing: border-box;
 }
+
+/* 作者样式里的 display 会覆盖 UA 的 [hidden]，这里显式保证隐藏生效。 */
+[hidden] {
+  display: none !important;
+}
+
+html {
+  --text-size-adjust: 100%;
+}
+
 body {
   margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  overflow-x: clip;
 }
-main {
+
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+
+p {
+  margin: 0.4em 0;
+  overflow-wrap: anywhere;
+}
+
+a {
+  color: var(--accent);
+  text-underline-offset: 3px;
+}
+
+.desk-main {
   max-width: 960px;
   margin: 0 auto;
   padding: clamp(18px, 5vw, 66px) clamp(16px, 4vw, 40px) 60px;
 }
-header {
+
+/* ---------------- 头部与导航 ---------------- */
+
+.desk-header {
   border-bottom: 2px solid var(--accent);
   padding-bottom: 20px;
-  margin-bottom: 24px;
+  margin-bottom: 20px;
 }
-header a {
-  float: right;
+
+.desk-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  margin-bottom: 14px;
 }
-h1 {
+
+.nav-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 6px 4px;
+  font-weight: 600;
+  text-decoration: none;
+  border-radius: 6px;
+}
+
+.nav-link::after {
+  content: "↗";
+  margin-left: 4px;
+  font-size: 0.85em;
+}
+
+.nav-handoff {
+  color: var(--accent-strong);
+}
+
+.desk-header h1 {
   font-size: clamp(26px, 5vw, 44px);
   line-height: 1.18;
   letter-spacing: -0.04em;
   margin: 0 0 8px;
 }
-h2 {
+
+.desk-header p {
+  color: var(--muted);
+  margin: 0;
+}
+
+/* ---------------- 状态槽位（常驻预留一行） ---------------- */
+
+.status-slot {
+  display: block;
+  min-height: 1.7em;
+  margin: 0 0 12px;
+  padding: 2px 2px;
+  color: var(--accent);
+  font-weight: 600;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.status-slot:empty::before {
+  content: "\00a0"; /* 保留行盒，避免空槽塌陷造成首屏后位移 */
+}
+
+.status-slot.error,
+.status-slot[data-tone="error"] {
+  color: var(--danger);
+}
+
+/* ---------------- 面板 / 表单 ---------------- */
+
+.panel {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: clamp(16px, 3vw, 28px);
+  margin: 16px 0;
+  min-width: 0;
+}
+
+.panel h2 {
   font-size: 20px;
   margin: 0 0 15px;
 }
-p {
-  margin: 0.4em 0;
-}
-header p,
-small {
-  color: var(--muted);
-}
-section {
-  background: #fff;
-  border: 1px solid var(--line);
-  border-radius: 16px;
-  padding: clamp(16px, 3vw, 28px);
-  margin: 16px 0;
-}
-label {
+
+.field-label {
   display: grid;
   gap: 5px;
   font-weight: 600;
   margin: 10px 0;
+  min-width: 0;
 }
+
 input,
 textarea,
 select {
   width: 100%;
+  min-width: 0;
   border: 1px solid #8caaa3;
   border-radius: 7px;
   padding: 10px 12px;
@@ -72,82 +175,351 @@ select {
   background: white;
   color: var(--ink);
 }
+
 textarea {
   min-height: 88px;
   resize: vertical;
 }
-button {
-  padding: 10px 15px;
-  font: inherit;
-  font-weight: 600;
-  background: var(--accent);
-  color: #fff;
-  border: 0;
-  border-radius: 8px;
-  cursor: pointer;
-  min-height: 44px;
+
+textarea:focus,
+select:focus,
+input:focus {
+  border-color: var(--accent);
 }
-button.secondary {
-  background: #edf2ef;
-  color: var(--ink);
-  border: 1px solid var(--line);
-}
-button:disabled {
-  opacity: 0.55;
-}
-a {
-  color: var(--accent);
-}
-:focus-visible {
-  outline: 3px solid #bc7223;
-  outline-offset: 3px;
-}
-.controls {
+
+.form-actions,
+.review-actions {
   display: flex;
   gap: 10px;
   flex-wrap: wrap;
   align-items: center;
+  margin-top: 6px;
 }
-article {
-  border-top: 1px solid var(--line);
-  padding: 12px 0;
-  overflow-wrap: anywhere;
+
+.submit-hint {
+  color: var(--muted);
+  font-size: 0.86rem;
+  flex: 1 1 220px;
+  min-width: 0;
 }
-article:first-child {
-  border: 0;
-}
-output {
-  display: block;
-  color: var(--accent);
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 10px 16px;
+  font: inherit;
   font-weight: 600;
-  overflow-wrap: anywhere;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  cursor: pointer;
+  text-decoration: none;
+  white-space: normal;
+  text-align: center;
+  transition: background-color 120ms ease, border-color 120ms ease;
 }
-output:empty {
+
+.btn.primary {
+  background: var(--accent);
+  color: #fff;
+}
+
+.btn.primary:hover {
+  background: var(--accent-strong);
+}
+
+.btn.secondary {
+  background: var(--accent-soft);
+  color: var(--ink);
+  border-color: var(--line);
+}
+
+.btn.secondary:hover {
+  background: #dde9e4;
+}
+
+.btn.ghost {
+  background: transparent;
+  color: var(--accent-strong);
+  border-color: var(--line);
+}
+
+.btn.ghost:hover {
+  background: var(--accent-soft);
+}
+
+.btn.small {
+  min-height: 36px;
+  padding: 6px 12px;
+  font-size: 0.9rem;
+}
+
+.btn.retry-btn {
+  background: #fff7ec;
+  color: #8a5314;
+  border-color: #e3c18d;
+}
+
+.btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* 键盘焦点：高对比环 + 偏移，不占用布局空间、不被裁剪 */
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+/* 键盘滚动到控件时留出呼吸边距，避免贴边或被遮挡 */
+button,
+select,
+textarea,
+input,
+[tabindex] {
+  scroll-margin-block: 96px;
+}
+
+/* ---------------- 本条判断（稳定预留） ---------------- */
+
+.result-panel {
+  /* 高度由常驻槽位决定：标题/编号行 + 预测行 + 三行样本槽 + 复核表单。
+     预测返回只填充槽位文本，面板外的近期反馈不会因此移动。 */
+  min-height: 356px;
+  display: flex;
+  flex-direction: column;
+}
+
+.result-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 6px;
+}
+
+.result-head h2 {
+  margin: 0;
+}
+
+.sign-badge {
+  display: inline-flex;
+  align-items: center;
+  min-height: 26px;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+  border: 1px solid var(--line);
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.sign-badge:empty {
   display: none;
 }
-output.error {
-  color: #a22b28;
+
+.result-body {
+  flex: 1;
+  min-width: 0;
 }
-details {
-  margin: 14px 0;
+
+.result-placeholder {
+  color: var(--muted);
+  border: 1px dashed var(--line);
+  border-radius: 10px;
+  padding: 12px 14px;
+  background: #fafcfb;
+  margin: 8px 0 12px;
 }
-summary {
-  cursor: pointer;
+
+.prediction-line {
+  min-height: 1.6em;
+  margin: 0.4em 0;
+  font-weight: 700;
+  color: var(--ink);
 }
+
+.example-line {
+  /* 预留最多三行：内置相近样本最多两行，即便命中较长的已复核样本，
+     回包填充也不会顶动面板外的近期反馈。 */
+  min-height: 4.8em;
+  margin: 0.4em 0;
+  color: var(--muted);
+}
+
+.review-form {
+  margin-top: 8px;
+  border-top: 1px solid var(--line);
+  padding-top: 12px;
+}
+
+.review-form[aria-busy="true"] .btn.primary {
+  opacity: 0.75;
+}
+
+.inline-error {
+  margin: 10px 0 0;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: var(--danger-soft);
+  color: var(--danger);
+  border: 1px solid #e6b7b4;
+  font-weight: 600;
+}
+
+/* ---------------- 近期反馈清单（键控卡片） ---------------- */
+
+.section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 6px;
+}
+
+.section-head h2 {
+  margin: 0;
+}
+
+.items-list {
+  min-width: 0;
+}
+
+.feedback-card {
+  border-top: 1px solid var(--line);
+  padding: 14px 0;
+  min-width: 0;
+}
+
+.feedback-card:first-child {
+  border-top: 0;
+  padding-top: 4px;
+}
+
+.card-text {
+  margin: 0 0 8px;
+  font-size: 0.98rem;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.card-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+
+.card-sign-no {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--accent-strong);
+  background: var(--accent-soft);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 1px 9px;
+}
+
+.card-state {
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.card-state.is-reviewed {
+  color: var(--accent-strong);
+  font-weight: 700;
+}
+
+.open-review {
+  /* 清单内复核按钮保持原有 secondary 外观与键盘顺序 */
+  min-height: 44px;
+}
+
+.empty-hint {
+  color: var(--muted);
+  padding: 18px 4px;
+  margin: 0;
+}
+
+.desk-foot {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  color: var(--muted);
+  font-size: 0.86rem;
+  border-top: 1px solid var(--line);
+  padding-top: 18px;
+  margin-top: 28px;
+}
+
+/* ---------------- 窄屏适配（390×844 基准） ---------------- */
+
 @media (max-width: 520px) {
-  header a {
-    float: none;
-    display: block;
-    margin-bottom: 12px;
+  .desk-main {
+    padding: 18px 14px 48px;
   }
-  section {
+
+  .panel {
     border-radius: 12px;
+    padding: 16px;
+    margin: 14px 0;
   }
-  .controls > button {
-    flex-grow: 1;
+
+  .desk-header {
+    margin-bottom: 16px;
+    padding-bottom: 16px;
+  }
+
+  .desk-nav {
+    gap: 4px 14px;
+    margin-bottom: 10px;
+  }
+
+  .result-panel {
+    min-height: 372px;
+  }
+
+  .form-actions .btn,
+  .review-actions .btn {
+    flex: 1 1 100%;
+  }
+
+  .submit-hint {
+    flex-basis: 100%;
+  }
+
+  .section-head .btn.small {
+    flex: 0 0 auto;
   }
 }
-body {
-  --accent: #574683;
-  background: #f4f1f6;
+
+/* 超窄屏再收紧，保证长文本与按钮不横向溢出 */
+@media (max-width: 360px) {
+  :root {
+    font-size: 15px;
+  }
+
+  .desk-main {
+    padding-inline: 10px;
+  }
+
+  .panel {
+    padding: 14px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+    animation: none !important;
+  }
 }

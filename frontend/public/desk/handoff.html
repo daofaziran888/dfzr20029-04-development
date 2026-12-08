@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#574683" />
+    <link rel="icon" href="data:," />
+    <title>窄屏交接 · 可办理证据视图</title>
+    <link rel="stylesheet" href="./desk.css" />
+    <link rel="stylesheet" href="./handoff.css" />
+  </head>
+  <body data-page="handoff">
+    <main class="handoff-main">
+      <header class="handoff-header">
+        <nav class="handoff-nav" aria-label="页面导航">
+          <a class="nav-link" href="./index.html" data-testid="back-to-desk">← 返回研判工作台</a>
+        </nav>
+        <h1>窄屏交班 · 可办理证据视图</h1>
+        <p class="handoff-sub">
+          卡片按当前阅读位置排列：一张<strong>已到</strong>的迟到证据，一张<strong>仍待接手</strong>的剩余部分。
+          唯一一份读屏接班凭据、唯一一个接班名额，由系统在原确认键按下后安排，不跳过按键、不重复赋权。
+        </p>
+      </header>
+
+      <section class="handoff-chrome" aria-label="接班凭据与授权">
+        <div class="credential-card" id="credential-card" data-testid="handoff-credential" data-state="free">
+          <span class="credential-kind">读屏接班凭据</span>
+          <strong class="credential-id" id="credential-id">SR-HANDOFF-0001</strong>
+          <span class="credential-state" id="credential-state">唯一名额 · 空闲（0/1 已占用）</span>
+        </div>
+        <div class="auth-card" data-testid="supervisor-authorization">
+          <p class="auth-title">当班负责人授权</p>
+          <ul class="auth-orders" id="auth-orders">
+            <li data-order="jia-evidence&gt;yi-remainder">顺序一：甲的证据确认 → 乙的剩余部分</li>
+            <li data-order="yi-remainder&gt;jia-evidence">顺序二：乙的剩余部分 → 甲的证据确认</li>
+          </ul>
+          <p class="auth-note" id="auth-note">两种接班顺序均已授权</p>
+        </div>
+      </section>
+
+      <output id="handoff-status" class="status-slot handoff-status" aria-live="polite" role="status" data-tone="info"></output>
+
+      <section class="panel board-panel" aria-labelledby="board-title">
+        <div class="section-head">
+          <h2 id="board-title">可办理证据（按当前阅读位置）</h2>
+          <span class="reading-hint" id="reading-hint">点击或 Tab 聚焦卡片可设定当前阅读位置</span>
+        </div>
+        <div id="evidence-board" class="evidence-board" data-testid="evidence-board"></div>
+        <p id="board-empty" class="empty-hint" hidden>当前没有可办理的证据卡片。</p>
+
+        <div class="confirm-bar" id="confirm-bar">
+          <button
+            type="button"
+            class="btn primary original-confirm"
+            id="handoff-confirm"
+            data-testid="handoff-confirm"
+            aria-describedby="confirm-help"
+          >
+            确认办理（原确认键）
+          </button>
+          <p class="confirm-help" id="confirm-help">
+            只按此键：系统按当前阅读位置与已授权顺序安排唯一接班名额，另一项标明继续窗口。
+          </p>
+        </div>
+      </section>
+
+      <section class="panel arbitration-panel" id="arbitration-panel" data-testid="arbitration-panel" hidden aria-labelledby="arbitration-title">
+        <h2 id="arbitration-title">本次唯一接班名额安排</h2>
+        <div id="arbitration-result" class="arbitration-result"></div>
+      </section>
+
+      <section class="panel windows-panel" aria-labelledby="windows-title">
+        <h2 id="windows-title">岗位窗口与回执</h2>
+        <div class="post-controls" id="post-controls" data-testid="post-controls"></div>
+        <div class="window-perspective" id="window-perspective" data-testid="window-perspective" hidden>
+          <p id="window-perspective-text"></p>
+          <button type="button" class="btn primary" id="window-sign" data-testid="window-sign">
+            在本窗口签回可办理部分
+          </button>
+        </div>
+      </section>
+
+      <section class="panel receipts-panel" aria-labelledby="receipts-title">
+        <h2 id="receipts-title">两张原回执 · 两项余量 · 签收回执</h2>
+        <div id="receipts" class="receipts" data-testid="receipts"></div>
+      </section>
+
+      <footer class="desk-foot handoff-foot">
+        <span>核查口径：两张原回执编号、两项余量、屏幕焦点与唯一凭据归属。</span>
+        <button type="button" class="btn ghost small" id="handoff-reset" data-testid="handoff-reset">
+          重置交班场景
+        </button>
+      </footer>
+    </main>
+    <script type="module" src="./handoff.js"></script>
+  </body>
+</html>
